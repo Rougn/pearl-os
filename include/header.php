@@ -4,6 +4,6 @@
             <img src="<?php echo WEB_ROOT; ?>assets/images/angrymonkei.JPG" style="border-radius:50%;width:50px;height:50px;">
             <div>Angry Monkei</div>
         </div>
-        <!-- <div class="cafe-tagline">Your Perfect Cup Awaits</div> -->
+     
     </div>
 </div>

@@ -614,7 +614,7 @@ include 'modal/clear-order.php';
         localStorage.removeItem("currentOrder");
 
         var xhr = new XMLHttpRequest();
-        xhr.open('GET', 'steps/menu.php', true);
+        xhr.open('GET', 'steps/order-type.php', true);
         xhr.onload = function() {
             if (xhr.status === 200) {
                 document.getElementById('main-ordering-container').innerHTML = xhr.responseText;
