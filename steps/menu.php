@@ -2,63 +2,52 @@
 require_once '../global-library/database.php';
 include($_SERVER["DOCUMENT_ROOT"] . '/' . WEB_ROOT . '/include/global-css.php');
 include($_SERVER["DOCUMENT_ROOT"] . '/' . WEB_ROOT . '/include/global-js.php');
-
-$order_number = $_GET['order_number'] ?? 'null';
 ?>
 
 <div class="screen" id="menuScreen">
 
-    <div class="category-tabs-wrapper">
-        <div class="scroll-btn left">
-            <button class="scroll-btn-container" id="scrollLeft" onclick="scrollCategories('left')">‹</button>
+    <div class="order-menu-container">
+        <div class="order-type-ads">
+            <img class="order-type-ads-image" src="<?php echo WEB_ROOT; ?>assets/images/sample-ads.jpg">
         </div>
-        <div class="category-tabs-container" id="tabsContainer" onscroll="updateScrollButtons()">
-            <div class="category-tabs" id="categoryTabs">
-                <div class="tab-button active" data-category="All" onclick="switchCategory('All', this)">All</div>
-                <?php
-                $CATEGORY = $conn->prepare("SELECT * FROM tbl_category WHERE is_deleted != 1 ORDER BY cat_name ASC");
-                $CATEGORY->execute();
-                while ($cat = $CATEGORY->fetch(PDO::FETCH_ASSOC)):
-                    $catId = htmlspecialchars($cat['c_id']);
-                ?>
-                    <div class="tab-button" data-category="<?php echo $catId; ?>" onclick="switchCategory('<?php echo $catId; ?>', this)">
-                        <?php echo htmlspecialchars($cat['cat_name']); ?>
+
+        <div class="order-menu-main-container">
+            <div class="order-menu-content-container">
+                <div class="order-menu-header">
+                    <?php
+                    $CATEGORY = $conn->prepare("SELECT * FROM tbl_category WHERE is_deleted != 1 ORDER BY cat_name ASC");
+                    $CATEGORY->execute();
+                    $isFirst = true; // Add this to make first tab active by default
+                    while ($cat = $CATEGORY->fetch(PDO::FETCH_ASSOC)):
+                        $catId = htmlspecialchars($cat['c_id']);
+                        $activeClass = $isFirst ? 'active' : ''; // Add active class to first tab
+                        $isFirst = false;
+                    ?>
+                        <div class="tab-button <?php echo $activeClass; ?>" data-category="<?php echo $catId; ?>" onclick="switchCategory('<?php echo $catId; ?>', this)">
+                            <?php echo htmlspecialchars($cat['cat_name']); ?>
+                        </div>
+                    <?php endwhile; ?>
+                </div>
+                <div class="menu-product-container" id="menuScroll">
+
+                </div>
+
+            </div>
+            <div class="product-order-main-container">
+                <div class="product-order-container" id="orderBar">
+                    <div class="product-order-count"></div>
+                    <div class="product-order-cart-btn"><i class="mdi mdi-cart-variant"></i> View</div>
+                    <div class="product-order-total-price"></div>
+                    <div class="cart-icon">
+                        <i class="mdi mdi-cart-variant"></i>
                     </div>
-                <?php endwhile; ?>
+                </div>
             </div>
+
         </div>
-        <div class="scroll-btn right">
-            <button class="scroll-btn-container" id="scrollRight" onclick="scrollCategories('right')">›</button>
-        </div>
+        <div class="order-menu-detail-container"></div>
+        <div class="order-menu-total-container"></div>
     </div>
-    <div class="menu-content">
-        <div class="menu-items">
-
-        </div>
 
 
-        <div class="order-summary">
-
-            <div class="order-title">MY ORDER</div>
-            <div class="order-items" id="orderItems">
-                <div class="empty-cart">Your cart is empty<br>Add items to get started!</div>
-            </div>
-            <div class="order-total" id="orderTotal">
-                <div class="total-title">Total: </div>
-                <span class="total-amount" id="totalAmount">₱0.00</span>
-            </div>
-
-            <div id="hiddenInputsContainer"></div>
-
-            <div class="check-out-container">
-                <button type="button" class="btn btn-large btn-order-checkout" id="checkoutBtn" onclick="submitOrder()">CHECKOUT</button>
-            </div>
-            <div class="cancel-clear-container">
-                <button type="button" class="btn btn-large btn-order-cancel" id="cancelorderBtn" onclick="openConfirmCancelModal()">CANCEL ORDER</button>
-                <button type="button" class="btn btn-large btn-order-clear" id="clearorderBtn" disabled onclick="openConfirmClearModal()">CLEAR ORDER</button>
-            </div>
-
-        </div>
-
-    </div>
 </div>

@@ -1,4 +1,68 @@
 <style>
+    .screen {
+        padding: 0 !important;
+    }
+
+    .order-type-container {
+        display: flex;
+        height: 100vh;
+    }
+
+    .order-type-ads {
+        width: 50%;
+        height: 100%;
+    }
+
+    .order-type-ads-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* Right side */
+    .order-type-option-container {
+        width: 50%;
+    }
+
+    /* Right side */
+    .order-type-option {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 50px;
+        height: 100%;
+    }
+
+    .order-type-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: pointer;
+        text-align: center;
+        background: white;
+        border: 2px solid #e0e0e0;
+        border-radius: 30px;
+        padding: 50px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        width: 400px;
+        text-align: center;
+        margin: 0px 30px 0px 30px;
+    }
+
+    .order-type-card:hover {
+        border-color: #B85B24;
+        transform: translateY(-10px);
+        box-shadow: 0 16px 32px rgba(0, 0, 0, 0.2);
+    }
+
+    .order-type-icon {
+        width: 100px;
+        height: 100px;
+    }
+
     .custom-offcanvas-bottom {
         position: fixed;
         left: 0;
@@ -16,6 +80,7 @@
     }
 
     .custom-offcanvas-bottom.active {
+        position: relative;
         bottom: 0;
         /* Slide up */
     }
@@ -27,13 +92,24 @@
     }
 
     .offcanvas-footer {
-        background-color: #ff6b35;
-        width: 100%;
+        background-color: #fff;
+        position: absolute;
+        width: 200px;
         text-align: center;
-        padding: 15px 10px;
-        font-size: 1.5rem;
+        padding: 10px;
+        font-size: 18px;
         font-weight: bold;
-        color: #fff;
+        bottom: 60px;
+        border-radius: 30px;
+        color: #B85B24;
+        z-index: 9999;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .order-menu-container {
+        display: flex;
+        height: 100vh;
     }
 
     .footer-text {
@@ -59,7 +135,7 @@
 
     .start-second-container video {
         width: 100%;
-        height: 92vh;
+        height: 100vh;
         object-fit: fill;
         z-index: 1010;
     }
@@ -216,26 +292,24 @@
         font-size: 13px;
     }
 
-    .product-size.active {
-        background-color: #ff6b35;
-        color: white;
-        border-color: #ff6b35;
-    }
 
     .product-size-name {
         font-weight: bold;
     }
 
     .btn-footer-container {
+        position: absolute;
         display: flex;
-        justify-content: space-between;
-        margin-top: auto;
+        justify-content: center;
+        width: 500px;
+        bottom: 20px;
+        transform: translateX(-50%);
+        left: 50%;
+        gap: 20px;
     }
 
     .btn-footer-container button {
         flex: 1;
-        padding: 15px;
-        margin: 0 5px;
         font-size: 16px;
         font-weight: bold;
         border: none;
@@ -246,12 +320,16 @@
         color: #333;
         border: 2px solid #ddd;
         border-radius: 30px;
+        height: 50px;
+        font-size: 14px;
     }
 
     .btn-footer-container .btn-order-now {
         background-color: #ff6b35;
         color: white;
         border-radius: 30px;
+        height: 50px;
+        font-size: 14px;
     }
 
     .btn-order-now.disabled {
@@ -345,10 +423,8 @@
 
     .confirm-clear-buttons button {
         flex: 1;
-        /* Equal width */
         text-align: center;
         padding: 10px 0;
-        /* Adjust padding as needed */
         font-size: 16px;
     }
 
@@ -476,12 +552,12 @@ include 'modal/clear-order.php';
         <div class="col-12 col-md-12">
             <div class="start-second-container">
 
-                <!-- Volume Button -->
+
                 <div id="volumeToggle" class="volume-toggle">
                     <img src="<?php echo WEB_ROOT; ?>assets/images/high-volume.png" class="volume-toggle-image">
                 </div>
 
-                <!-- Video -->
+
                 <video id="adVideo" src="<?php echo WEB_ROOT; ?>assets/video/angry-monkei-commercial.mp4" autoplay loop muted playsinline></video>
 
             </div>
@@ -490,8 +566,8 @@ include 'modal/clear-order.php';
 
     <div class="offcanvas-footer">
         <div class="footer-text">
-            <img src="<?php echo WEB_ROOT; ?>assets/images/tap-icon.png" class="tap-icon-start">
-            TAP TO ORDER
+            <!-- <img src="<?php echo WEB_ROOT; ?>assets/images/tap-icon.png" class="tap-icon-start"> -->
+            order here
         </div>
     </div>
 </div>
@@ -511,6 +587,8 @@ include 'modal/clear-order.php';
     let inactivityTimer;
     let autoCancelTimer; // new timer for force cancel
 
+    window.cart = {};
+    updateOrderBar(); // ensure bar is hidden at start
     // ⏳ Inactivity handling
     function resetInactivityTimer() {
         clearTimeout(inactivityTimer);
@@ -610,9 +688,6 @@ include 'modal/clear-order.php';
 
 
     function loadOrderTypeScreen() {
-        // 🗑️ Clear saved cart when going back to order type screen
-        localStorage.removeItem("currentOrder");
-
         var xhr = new XMLHttpRequest();
         xhr.open('GET', 'steps/order-type.php', true);
         xhr.onload = function() {
@@ -644,7 +719,7 @@ include 'modal/clear-order.php';
 
 
     function selectOrderType(orderType) {
-        currentOrderType = orderType; // Save selected order type here
+        currentOrderType = orderType;
 
         var xhr = new XMLHttpRequest();
         xhr.open('POST', 'steps/menu.php', true);
@@ -652,662 +727,308 @@ include 'modal/clear-order.php';
         xhr.onload = function() {
             if (xhr.status === 200) {
                 document.getElementById('main-ordering-container').innerHTML = xhr.responseText;
-                updateScrollButtons();
-                const container = document.getElementById('tabsContainer');
-                if (container) container.addEventListener('scroll', updateScrollButtons);
 
-                const firstTab = document.querySelector('.tab-button.active');
-                if (firstTab) {
-                    const categoryId = firstTab.dataset.category || 'All';
-                    switchCategory(categoryId, firstTab);
-                }
+                // WAIT for products to render, then set up scroll spy & scroll behavior
+                loadAllProducts().then(() => {
+                    initCategorySpy(); // 🔥 new scroll-spy replaces IntersectionObserver
 
-                // ✅ Restore cart from localStorage after menu reload
-                restoreCartFromLocalStorage();
+                    const orderBar = document.getElementById("orderBar");
+                    const scrollArea = document.getElementById("menuScroll");
+                    let scrollTimer;
 
-            } else {
-                document.getElementById('main-ordering-container').innerHTML = '<p>Error loading menu.</p>';
+                    scrollArea.addEventListener("scroll", () => {
+                        orderBar.classList.add("collapsed");
+                        clearTimeout(scrollTimer);
+                        scrollTimer = setTimeout(() => {
+                            orderBar.classList.remove("collapsed");
+                        }, 500);
+                    });
+                }).catch(err => console.error(err));
             }
         };
         xhr.send('order_type=' + encodeURIComponent(orderType));
     }
 
-    // 🔄 Restore cart items from localStorage
-    function restoreCartFromLocalStorage() {
-        const savedOrder = localStorage.getItem("currentOrder");
-        if (!savedOrder) return;
 
-        const orderData = JSON.parse(savedOrder);
+    function loadAllProducts() {
+        return new Promise((resolve, reject) => {
+            var xhr = new XMLHttpRequest();
+            xhr.open('POST', 'steps/ajax/load-product.php', true);
+            xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+            xhr.onload = function() {
+                if (xhr.status === 200) {
+                    try {
+                        var data = JSON.parse(xhr.responseText);
 
-        // Restore only if order_type matches current one
-        if (orderData.order_type !== currentOrderType) return;
+                        // 🔥 store products in memory so we can open details later
+                        window.cachedProducts = {};
+                        data.groups.forEach(group => {
+                            group.products.forEach(p => {
+                                window.cachedProducts[p.id] = p;
+                            });
+                        });
 
-        orderData.items.forEach(item => {
-            // ✅ Try to find product element in the menu
-            const productEl = document.querySelector(`.order-item[data-pid="${item.p_id}"]`);
-            if (productEl) {
-                const qtyEl = productEl.querySelector('.quantity');
-                if (qtyEl) qtyEl.textContent = item.p_quantity;
-            }
+                        var container = document.querySelector('.menu-product-container');
+                        container.innerHTML = ''; // Clear old content
 
-            // ✅ Also rebuild cart UI (if you have a separate cart sidebar)
-            addToCart(item.p_id, item.p_name, item.p_size ?? '', item.p_price, item.p_quantity);
+                        data.groups.forEach(function(group, groupIndex) {
+                            // Category Title
+                            var categoryTitle = document.createElement('div');
+                            categoryTitle.className = 'product-category-title';
+                            categoryTitle.id = 'category-' + group.categoryId;
+                            categoryTitle.textContent = group.categoryTitle;
+                            container.appendChild(categoryTitle);
 
-        });
-    }
-
-
-
-    function scrollCategories(direction) {
-        const container = document.getElementById('tabsContainer');
-        const scrollAmount = 250;
-        if (!container) return;
-
-        if (direction === 'left') {
-            container.scrollBy({
-                left: -scrollAmount,
-                behavior: 'smooth'
-            });
-        } else if (direction === 'right') {
-            container.scrollBy({
-                left: scrollAmount,
-                behavior: 'smooth'
-            });
-        }
-    }
-
-    function updateScrollButtons() {
-        const container = document.getElementById('tabsContainer');
-        const scrollLeft = document.getElementById('scrollLeft');
-        const scrollRight = document.getElementById('scrollRight');
-        if (!container || !scrollLeft || !scrollRight) return;
-
-        if (container.scrollLeft <= 5) {
-            scrollLeft.classList.add('hidden');
-        } else {
-            scrollLeft.classList.remove('hidden');
-        }
-
-        if (container.scrollWidth - container.clientWidth - container.scrollLeft <= 5) {
-            scrollRight.classList.add('hidden');
-        } else {
-            scrollRight.classList.remove('hidden');
-        }
-    }
-
-    function switchCategory(categoryId, clickedElement) {
-        fetch('steps/ajax/load-product.php', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded'
-                },
-                body: 'categoryId=' + encodeURIComponent(categoryId)
-            })
-            .then(response => response.json())
-            .then(data => {
-                let html = '';
-
-                const isAll = (categoryId === 'All' || categoryId === '' || categoryId === undefined);
-
-                data.groups.forEach(group => {
-                    if (isAll) {
-                        html += `<h4 class="category-title mt-2">${group.categoryTitle}</h4>`;
-                    }
-                    html += '<div class="row">';
-
-                    group.products.forEach(item => {
-                        const sizesJSON = encodeURIComponent(JSON.stringify(item.sizes));
-
-                        html += `
-                            <div class="col-12 col-md-4" style="margin-top:10px;">
-                                <div class="menu-item"
-                                    onclick="openCustomModal('${item.p_id}', '${item.name}', '${item.price}', '${item.description}', '${item.image}', '${sizesJSON}')"> 
-                                    <img class="item-image" src="${item.image}" alt="${item.name}">
-                                    <div class="item-data-container">
-                                        <div class="item-name">${item.name}</div>
-                                        <div class="item-price">₱${item.price}</div>
-                                    </div>
+                            // Products
+                            group.products.forEach(function(product) {
+                                var productEl = document.createElement('div');
+                                productEl.className = 'product-container';
+                                productEl.innerHTML = `
+                                <div class="product-image-container">
+                                    <img class="product-image" src="${product.image}">
                                 </div>
-                            </div>
-                        `;
-                    });
+                                <div class="product-details-container">
+                                    <div class="product-name">${product.name}</div>
+                                    <div class="product-details">${product.description}</div>
+                                </div>
+                                <div class="product-price">₱${product.price}</div>
+                            `;
 
-                    html += '</div>';
-                });
-
-                document.querySelector('.menu-items').innerHTML = html;
-
-            })
-            .catch(() => {
-                document.querySelector('.menu-items').innerHTML = '<p>Error loading items.</p>';
-            });
-
-        document.querySelectorAll('.tab-button').forEach(tab => tab.classList.remove('active'));
-        if (clickedElement) {
-            clickedElement.classList.add('active');
-        }
-    }
-
-    function openCustomModal(p_id, name, price, description, image, sizesJSON) {
-        let selectedPrice = parseFloat(price);
-        let selectedQuantity = 1;
-
-        document.getElementById('modalProductName').textContent = name;
-        document.getElementById('modalProductDescription').textContent = description || '-';
-        document.getElementById('modalProductImage').src = image;
-
-        const addButton = document.querySelector('.btn-order-now');
-        const qtySpan = document.querySelector('.order-quantity-container span');
-        qtySpan.textContent = selectedQuantity;
-
-        const sizes = JSON.parse(decodeURIComponent(sizesJSON));
-        const sizeContainer = document.querySelector('.product-size-container');
-        sizeContainer.innerHTML = '';
-
-        function updatePriceDisplay() {
-            const totalPrice = selectedPrice * selectedQuantity;
-            document.getElementById('modalProductPrice').textContent = '₱' + totalPrice.toFixed(2);
-        }
-
-        function enableAddButton(enable) {
-            addButton.disabled = !enable;
-            if (enable) addButton.classList.remove('disabled');
-            else addButton.classList.add('disabled');
-        }
-
-        enableAddButton(sizes.length === 0);
-
-        if (sizes.length > 0) {
-            sizes.forEach(sizeObj => {
-                const div = document.createElement('div');
-                div.className = 'product-size';
-                div.onclick = () => {
-                    document.querySelectorAll('.product-size').forEach(el => el.classList.remove('active'));
-                    div.classList.add('active');
-
-                    selectedPrice = parseFloat(sizeObj.price);
-                    updatePriceDisplay();
-                    enableAddButton(true);
-                };
-
-                div.innerHTML = `
-                <span class="product-size-name">${sizeObj.size}</span><br>
-                <span class="product-size-price">₱${parseFloat(sizeObj.price).toFixed(2)}</span>
-            `;
-                sizeContainer.appendChild(div);
-            });
-        }
-
-        const minusBtn = document.querySelector('.order-quantity-container button:first-child');
-        const plusBtn = document.querySelector('.order-quantity-container button:last-child');
-
-        minusBtn.onclick = () => {
-            if (selectedQuantity > 1) {
-                selectedQuantity--;
-                qtySpan.textContent = selectedQuantity;
-                updatePriceDisplay();
-            }
-        };
-
-        plusBtn.onclick = () => {
-            selectedQuantity++;
-            qtySpan.textContent = selectedQuantity;
-            updatePriceDisplay();
-        };
-
-        selectedQuantity = 1;
-        qtySpan.textContent = selectedQuantity;
-        updatePriceDisplay();
-
-        addButton.onclick = () => {
-            const selectedSizeEl = document.querySelector('.product-size.active');
-            const selectedSize = selectedSizeEl ? selectedSizeEl.querySelector('.product-size-name').textContent : '';
-
-            addToCart(p_id, name, selectedSize, selectedPrice, selectedQuantity);
-            closeCustomModal();
-        };
-
-        const modal = document.getElementById('addProductModal');
-        modal.style.display = 'flex';
-    }
-
-    function addToCart(p_id, productName, productSize, unitPrice, quantity) {
-        const orderItemsContainer = document.getElementById('orderItems');
-        const emptyCartMessage = document.querySelector('.empty-cart');
-
-        if (emptyCartMessage) emptyCartMessage.style.display = 'none';
-
-        let itemFound = false;
-        const existingItems = orderItemsContainer.querySelectorAll('.order-item');
-
-        existingItems.forEach(item => {
-            const name = item.querySelector('.order-item-name').textContent.trim();
-            const size = item.querySelector('.order-item-size').textContent.trim();
-
-            if (name === productName && size === productSize) {
-                let qtySpan = item.querySelector('.quantity');
-                let existingQty = parseInt(qtySpan.textContent);
-                existingQty += quantity;
-                qtySpan.textContent = existingQty;
-
-                item.setAttribute('data-unit-price', unitPrice);
-                item.querySelector('.order-item-price').textContent = '₱' + (existingQty * unitPrice).toFixed(2);
-                itemFound = true;
-            }
-        });
-
-        if (!itemFound) {
-            const newItem = document.createElement('div');
-            newItem.className = 'order-item';
-            newItem.setAttribute('data-pid', p_id); // ✅ store product id
-            newItem.setAttribute('data-unit-price', unitPrice);
-
-            newItem.innerHTML = `
-            <div class="order-item-info">
-                <div class="order-item-name">${productName}</div>
-                <div class="order-item-price">₱${(unitPrice * quantity).toFixed(2)}</div>
-                <div class="order-item-size">${productSize}</div>
-            </div>
-            <div class="order-item-controls">
-                <button class="qty-btn">-</button>
-                <span class="quantity">${quantity}</span>
-                <button class="qty-btn">+</button>
-            </div>
-        `;
-
-            const minusBtn = newItem.querySelector('.qty-btn:first-child');
-            const plusBtn = newItem.querySelector('.qty-btn:last-child');
-            const qtySpan = newItem.querySelector('.quantity');
-
-            minusBtn.onclick = () => {
-                let qty = parseInt(qtySpan.textContent);
-                if (qty > 1) {
-                    qty--;
-                    qtySpan.textContent = qty;
-                    newItem.querySelector('.order-item-price').textContent = '₱' + (qty * unitPrice).toFixed(2);
-                } else {
-                    newItem.remove();
-                    checkEmptyCart();
-                }
-                updateOrderTotal();
-            };
-
-            plusBtn.onclick = () => {
-                let qty = parseInt(qtySpan.textContent);
-                qty++;
-                qtySpan.textContent = qty;
-                newItem.querySelector('.order-item-price').textContent = '₱' + (qty * unitPrice).toFixed(2);
-                updateOrderTotal();
-            };
-
-            orderItemsContainer.appendChild(newItem);
-        }
-
-        updateOrderTotal();
-    }
+                                window.cachedProducts = {};
+                                data.groups.forEach(group => {
+                                    group.products.forEach(p => {
+                                        window.cachedProducts[p.p_id] = p; // use p_id
+                                    });
+                                });
+                                // 🔥 Click -> load detail
+                                productEl.addEventListener('click', function() {
+                                    loadProductDetail(product.p_id);
+                                });
 
 
-    function checkEmptyCart() {
-        const orderItemsContainer = document.getElementById('orderItems');
-        const emptyCartMessage = document.querySelector('.empty-cart');
+                                container.appendChild(productEl);
+                            });
 
-        const hasItems = orderItemsContainer.querySelectorAll('.order-item').length > 0;
-
-        if (!hasItems) {
-            emptyCartMessage.style.display = 'block';
-        } else {
-            emptyCartMessage.style.display = 'none';
-        }
-    }
-
-    function updateOrderTotal() {
-        const orderItems = document.querySelectorAll('.order-item');
-        let total = 0;
-
-        orderItems.forEach(item => {
-            const qty = parseInt(item.querySelector('.quantity').textContent) || 0;
-            const unitPrice = parseFloat(item.getAttribute('data-unit-price')) || 0;
-            total += qty * unitPrice;
-        });
-
-        document.getElementById('totalAmount').textContent = '₱' + total.toFixed(2);
-
-        updateClearOrderButton();
-        checkEmptyCart();
-    }
-
-    function submitOrder() {
-        const orderItems = document.querySelectorAll('.order-item');
-        let orderData = {
-            order_type: currentOrderType || '',
-            items: []
-        };
-
-        orderItems.forEach(item => {
-            const qty = parseInt(item.querySelector('.quantity').textContent) || 0;
-            const unitPrice = parseFloat(item.getAttribute('data-unit-price')) || 0;
-            const productId = item.getAttribute('data-pid'); // ✅ real p_id
-            const productName = item.querySelector('.order-item-name').textContent.trim();
-            const productSize = item.querySelector('.order-item-size').textContent.trim();
-            const fullProductName = productName;
-
-            orderData.items.push({
-                p_id: productId,
-                p_name: fullProductName,
-                p_quantity: qty,
-                p_size: productSize,
-                p_price: unitPrice
-            });
-        });
-
-        Swal.fire({
-            title: 'Confirm Order',
-            text: 'Are you sure you want to place this order?',
-            icon: 'question',
-            showCancelButton: true,
-            cancelButtonText: 'Cancel',
-            confirmButtonText: 'Proceed',
-            reverseButtons: true,
-            customClass: {
-                popup: 'swal-custom-popup',
-                confirmButton: 'swal-proceed-button',
-                cancelButton: 'swal-cancel-button'
-            }
-        }).then((result) => {
-            if (result.isConfirmed) {
-
-                // 🗄️ Option 1: store globally
-                window.currentOrder = orderData;
-
-                // 🗄️ Option 2: store persistently (across page reloads)
-                localStorage.setItem("currentOrder", JSON.stringify(orderData));
-                console.log(orderData)
-
-                Swal.fire({
-                    title: 'Processing',
-                    html: 'Please wait a moment.',
-                    customClass: {
-                        popup: 'swal-custom-popup'
-                    },
-                    allowOutsideClick: false,
-                    didOpen: () => {
-                        Swal.showLoading();
-                    }
-                });
-
-                setTimeout(() => {
-                    Swal.close();
-
-                    // 🚀 Directly load RFID screen
-                    loadRFIDScreen();
-
-                }, 2000);
-            }
-        });
-    }
-
-    function bindBackButton() {
-        const backBtn = document.getElementById('backMenuBtn');
-        if (backBtn) {
-            backBtn.onclick = function() {
-                if (currentOrderType) {
-                    selectOrderType(currentOrderType); // 🔙 go back to menu of selected order type
-                } else {
-                    location.reload(); // fallback to first screen
-                }
-            };
-        }
-    }
-
-    function loadRFIDScreen() {
-        fetch('steps/rfid.php')
-            .then(response => response.text())
-            .then(html => {
-                document.getElementById('main-ordering-container').innerHTML = html;
-
-                const rfidInput = document.getElementById('rfidInput');
-                let debounceTimer;
-
-                lottie.loadAnimation({
-                    container: document.getElementById('buzz-animation'),
-                    renderer: 'svg',
-                    loop: true,
-                    autoplay: true,
-                    path: '<?php echo WEB_ROOT; ?>assets/json/buzzer-rfid.json'
-                });
-
-                if (rfidInput) {
-                    rfidInput.disabled = false;
-                    rfidInput.readOnly = false;
-                    rfidInput.setAttribute('inputmode', 'none');
-                    rfidInput.focus();
-
-                    rfidInput.addEventListener('touchstart', e => e.preventDefault());
-                    rfidInput.addEventListener('mousedown', e => e.preventDefault());
-
-                    rfidInput.addEventListener('input', () => {
-                        clearTimeout(debounceTimer);
-
-                        debounceTimer = setTimeout(() => {
-                            const scannedCode = rfidInput.value.trim();
-                            console.log('Scanned RFID:', scannedCode);
-
-                            if (scannedCode !== '') {
-                                let orderData = window.currentOrder ?
-                                    window.currentOrder :
-                                    JSON.parse(localStorage.getItem("currentOrder")) || [];
-
-                                // 🛠 normalize: if it's an array with one object, unwrap it
-                                if (Array.isArray(orderData) && orderData.length === 1 && orderData[0].items) {
-                                    orderData = orderData[0];
-                                } else if (Array.isArray(orderData)) {
-                                    orderData = {
-                                        items: orderData
-                                    };
-                                }
-
-                                processRFID(orderData, scannedCode);
-                                rfidInput.value = '';
+                            // Divider after category (except last one)
+                            if (groupIndex < data.groups.length - 1) {
+                                var divider = document.createElement('div');
+                                divider.className = 'product-category-divider';
+                                container.appendChild(divider);
                             }
-                        }, 150);
-                    });
+                        });
 
-                    bindBackButton();
-
-
-                    document.addEventListener('click', () => {
-                        setTimeout(() => {
-                            rfidInput.focus();
-                        }, 50);
-                    });
+                        resolve(); // DOM is ready
+                    } catch (e) {
+                        console.error("Invalid JSON response", e);
+                        reject(e);
+                    }
+                } else {
+                    reject(new Error("Error loading products"));
                 }
-            })
-            .catch(err => {
-                console.error('Failed to load RFID screen:', err);
-            });
+            };
+            xhr.onerror = () => reject(new Error("Network error loading products"));
+            xhr.send(); // no categoryId, loads all
+        });
     }
 
-    function processRFID(orderData, rfidCode) {
-        const params = new URLSearchParams();
-
-        console.log("processRFID received:", orderData);
-
-        if (!orderData || !Array.isArray(orderData.items)) {
-            console.error("❌ Invalid orderData passed to processRFID:", orderData);
+    function loadProductDetail(productId) {
+        const product = window.cachedProducts[productId];
+        if (!product) {
+            console.warn("Product not found in cache:", productId);
             return;
         }
 
+        // Hide main list screen
+        document.querySelector('.order-menu-main-container').style.display = "none";
 
-        // ✅ Normalize order type to match PHP expected values
-        let normalizedOrderType = currentOrderType;
-        if (normalizedOrderType === "dine-in") normalizedOrderType = "dinein";
-        if (normalizedOrderType === "take-out") normalizedOrderType = "takeout";
+        // Show detail screen
+        const detailContainer = document.querySelector('.order-menu-detail-container');
+        detailContainer.style.display = "block";
 
-        params.append('rfid_code', rfidCode);
-        params.append('order_type', normalizedOrderType);
+        detailContainer.innerHTML = `
+        <div class="product-detail-card">
+            <div class="product-detail-image-container">
+                <img class="product-detail-image" src="${product.image}">
+            </div>
+            <div class="product-detail-name">${product.name}</div>
+            <p class="product-detail-description">${product.description}</p>
 
-        // Append cart items
-        orderData.items.forEach(item => {
-            params.append('p_id[]', item.p_id);
-            params.append('p_name[]', item.p_name);
-            params.append('p_quantity[]', item.p_quantity);
-            params.append('p_price[]', item.p_price);
-            params.append('p_size[]', item.p_size || '');
-        });
-
-        fetch('process.php?action=order', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded'
-                },
-                body: params.toString()
-            })
-            .then(r => r.json())
-            .then(data => {
-                if (data.success) {
-                    const orderNumber = data.order_number;
-                    fetch('steps/order-complete.php?order_number=' + encodeURIComponent(orderNumber))
-                        .then(r => r.text())
-                        .then(html => {
-                            document.getElementById('main-ordering-container').innerHTML = html;
-                            const successScreen = document.getElementById('successScreen');
-                            if (successScreen) successScreen.onclick = skipCountdown;
-                            setTimeout(() => startCountdown(), 2000);
-                        });
-                } else {
-                    Swal.fire({
-                        title: 'Buzz Number Not Detected',
-                        text: data.message || 'Please make sure you scan the buzz number at the reader.',
-                        icon: 'warning',
-                        confirmButtonText: 'OK',
-                        customClass: {
-                            popup: 'swal-custom-popup',
-                            confirmButton: 'swal-proceed-button'
-                        }
-                    });
+            <div class="product-size-container">
+                ${product.sizes && product.sizes.length 
+                    ? product.sizes.map(size => `
+                        <div class="product-detail-sizes" data-size="${size.size}" data-price="${size.price}">
+                            <span class="product-size-name">${size.size}</span>
+                            <br>
+                            <span class="product-size-price">₱${size.price}</span>
+                        </div>
+                    `).join("") 
+                    : ""
                 }
-            });
-    }
+            </div>
 
 
-    let countdownSeconds = 5;
-    let countdownInterval;
-
-    function startCountdown() {
-        countdownSeconds = 5;
-        countdownInterval = setInterval(() => {
-            countdownSeconds--;
-            const countdownEl = document.getElementById('countdown');
-            if (countdownEl) {
-                countdownEl.textContent = countdownSeconds;
-            }
-
-            if (countdownSeconds <= 0) {
-                clearInterval(countdownInterval);
-                goBackToMenu();
-            }
-        }, 1000);
-    }
-
-    function skipCountdown() {
-        clearInterval(countdownInterval);
-        goBackToMenu();
-    }
-
-    function goBackToMenu() {
-        loadOrderTypeScreen(); // ✅ Return directly to your main order screen
-        openOffcanvas(); // Optional if you want the video to play again
-    }
-
-    function updateClearOrderButton() {
-        const clearButton = document.getElementById('clearorderBtn');
-        const orderItems = document.querySelectorAll('.order-item:not(.empty-cart)');
-
-        if (orderItems.length > 0) {
-            clearButton.disabled = false;
-            clearButton.classList.remove('disabled');
-        } else {
-            clearButton.disabled = true;
-            clearButton.classList.add('disabled');
-        }
-    }
-
-
-    function closeCustomModal() {
-        document.getElementById('addProductModal').style.display = 'none';
-    }
-
-    // Disable ESC key from closing modal
-    document.addEventListener('keydown', function(event) {
-        if (event.key === 'Escape') {
-            event.preventDefault();
-        }
-    });
-
-    function openConfirmCancelModal() {
-        Swal.fire({
-            title: 'Cancel Order?',
-            text: 'Your current transaction will be cancelled and you will return to the main menu.',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonText: 'Cancel',
-            cancelButtonText: 'Keep Order',
-            reverseButtons: true,
-            allowOutsideClick: false,
-            customClass: {
-                popup: 'swal-custom-popup',
-                confirmButton: 'swal-proceed-button',
-                cancelButton: 'swal-cancel-button'
-            }
-        }).then((result) => {
-            if (result.isConfirmed) {
-                goBackToMenu(); // return to video
-            }
-        });
-    }
-
-
-    function openConfirmClearModal() {
-        Swal.fire({
-            title: 'Clear Cart?',
-            text: 'Do you want to remove all of the orders in the cart?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonText: 'Clear',
-            cancelButtonText: 'No',
-            reverseButtons: true,
-            customClass: {
-                popup: 'swal-custom-popup',
-                confirmButton: 'swal-proceed-button',
-                cancelButton: 'swal-cancel-button'
-            }
-        }).then((result) => {
-            if (result.isConfirmed) {
-                clearOrder();
-            }
-        });
-    }
-
-    function clearOrder() {
-        const orderItemsContainer = document.getElementById('orderItems');
-        orderItemsContainer.innerHTML = `
-        <div class="empty-cart">Your cart is empty<br>Add items to get started!</div>
+            <div class="btn-footer-container">
+                <button class="btn btn-cancel-order">Cancel</button>
+                <button class="btn btn-order-now disabled">Add to Order</button>
+            </div>
+        </div>
     `;
 
-        const totalAmount = document.getElementById('totalAmount');
-        totalAmount.textContent = '₱0.00';
+        // Cancel button
+        detailContainer.querySelector(".btn-cancel-order").addEventListener("click", () => {
+            detailContainer.style.display = "none";
+            document.querySelector('.order-menu-main-container').style.display = "block";
+        });
 
-        updateOrderTotal();
+        // Size selection
+        const sizeEls = detailContainer.querySelectorAll(".product-detail-sizes");
+        let selectedSize = null;
+
+        if (sizeEls.length) {
+            sizeEls.forEach(el => {
+                el.addEventListener("click", () => {
+                    sizeEls.forEach(s => s.classList.remove("active")); // remove active from others
+                    el.classList.add("active"); // highlight selected
+                    selectedSize = {
+                        size: el.dataset.size,
+                        price: parseFloat(el.dataset.price)
+                    };
+                    detailContainer.querySelector(".btn-order-now").classList.remove("disabled");
+                });
+            });
+        } else {
+            // No sizes → enable button immediately
+            detailContainer.querySelector(".btn-order-now").classList.remove("disabled");
+        }
+
+        // Add to Order button
+        detailContainer.querySelector(".btn-order-now").addEventListener("click", () => {
+            if (!selectedSize && product.sizes?.length) {
+                alert("Please select a size");
+                return;
+            }
+
+            let key = product.id;
+            if (selectedSize) {
+                key += "-" + selectedSize.size; // unique key for product+size
+            }
+
+            if (!window.cart[key]) {
+                window.cart[key] = {
+                    id: product.id,
+                    name: product.name,
+                    size: selectedSize ? selectedSize.size : null,
+                    price: selectedSize ? selectedSize.price : parseFloat(product.price),
+                    qty: 0
+                };
+            }
+            window.cart[key].qty++;
+
+            updateOrderBar();
+
+            // go back to menu
+            detailContainer.style.display = "none";
+            document.querySelector('.order-menu-main-container').style.display = "block";
+        });
+    }
+
+    function updateOrderBar() {
+        let totalItems = 0;
+        let totalPrice = 0;
+
+        Object.values(window.cart).forEach(item => {
+            totalItems += item.qty;
+            totalPrice += item.qty * item.price;
+        });
+
+        const orderBar = document.querySelector(".product-order-main-container");
+        if (!orderBar) return;
+
+        if (totalItems === 0) {
+            orderBar.style.display = "none";
+        } else {
+            orderBar.style.display = "flex";
+            orderBar.querySelector(".product-order-count").textContent = `${totalItems}`;
+            orderBar.querySelector(".product-order-total-price").textContent = `₱${totalPrice.toFixed(2)}`;
+        }
     }
 
 
-    document.addEventListener('DOMContentLoaded', function() {
-        const firstTab = document.querySelector('.tab-button.active');
-        if (firstTab) {
-            const categoryId = firstTab.dataset.category || 'All';
-            switchCategory(categoryId, firstTab);
+    // === CONFIG ===
+    const ACTIVE_LINE_OFFSET_PX = 130; // how far from the top before switching active tab
+    const CLICK_EXTRA_SCROLL_PX = 90; // extra padding when clicking tab (tweak this!)
+
+    let _sectionEls = [];
+    let _sectionIds = [];
+    let _sectionTops = [];
+
+    // Scroll-spy init
+    function initCategorySpy() {
+        const container = document.getElementById('menuScroll');
+        if (!container) return;
+
+        _sectionEls = Array.from(container.querySelectorAll('.product-category-title'));
+        _sectionIds = _sectionEls.map(el => el.id.replace('category-', ''));
+
+        computeSectionTops();
+
+        window.addEventListener('resize', computeSectionTops);
+        container.querySelectorAll('img').forEach(img => {
+            if (!img.complete) img.addEventListener('load', computeSectionTops, {
+                once: true
+            });
+        });
+
+        container.addEventListener('scroll', onCategoryScroll, {
+            passive: true
+        });
+
+        onCategoryScroll(); // set initial
+    }
+
+    function computeSectionTops() {
+        const container = document.getElementById('menuScroll');
+        if (!container) return;
+        _sectionTops = _sectionEls.map(el => el.offsetTop);
+    }
+
+    function onCategoryScroll() {
+        const container = document.getElementById('menuScroll');
+        if (!container || _sectionEls.length === 0) return;
+
+        const activeLine = container.scrollTop + ACTIVE_LINE_OFFSET_PX;
+
+        let idx = 0;
+        for (let i = 0; i < _sectionTops.length; i++) {
+            if (_sectionTops[i] <= activeLine) idx = i;
+            else break;
         }
-    });
+
+        const activeId = _sectionIds[idx];
+        document.querySelectorAll('.tab-button').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.category === activeId);
+        });
+    }
+
+
+    // Scroll to category on tab click
+    function switchCategory(catId, el) {
+        document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+        el.classList.add('active');
+
+        const container = document.getElementById('menuScroll');
+        const target = document.getElementById('category-' + catId);
+        if (!container || !target) return;
+
+        computeSectionTops(); // recalc in case heights changed
+
+        const y = Math.max(0, target.offsetTop - CLICK_EXTRA_SCROLL_PX);
+        container.scrollTo({
+            top: y,
+            behavior: 'smooth'
+        });
+    }
+
 
     window.onload = loadOrderTypeScreen;
 </script>
